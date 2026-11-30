@@ -1,1 +1,55 @@
-<!doctype html><meta charset="utf-8"><title>museio</title><p>準備中</p>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>museio</title>
+<style>
+  body { font-family: sans-serif; max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.7; font-size: 18px; }
+  button { font-size: 1.15rem; padding: .8rem 1.2rem; margin: .5rem .5rem .5rem 0; cursor: pointer; }
+  textarea { width: 100%; box-sizing: border-box; font-size: 1rem; }
+  input { width: 100%; box-sizing: border-box; font-size: 1.1rem; padding: .5rem; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f3f3f3; padding: .8rem; }
+  #status { font-weight: bold; }
+  .note { color: #555; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>非公開の依頼</h1>
+<p class="note">このページに入力した内容は、暗号化したものだけが telegra.ph に送られ、それ以外には送られません。</p>
+<p id="status" role="status"></p>
+
+<section id="setupBox" hidden>
+  <h2>初期設定（鍵の作成）</h2>
+  <button id="makeKey" type="button">鍵を作る</button>
+  <div id="keyBox" hidden>
+    <p>この鍵コードを、あなた（Muse）のメモ用ファイル museio_key.txt に保存してください。次回からの依頼で使います。</p>
+    <pre id="keycode"></pre>
+  </div>
+  <button id="publishSetup" type="button" hidden>鍵を ccorch に届ける</button>
+  <button id="remakeKey" type="button" hidden>新しい鍵を作り直す</button>
+</section>
+
+<section id="jobBox" hidden>
+  <h2>依頼</h2>
+  <div id="keyAsk" hidden>
+    <p>鍵コードを入力してください（メモ用ファイル museio_key.txt にあります）。</p>
+    <input id="keyInput" type="text" autocomplete="off" spellcheck="false">
+    <button id="useKey" type="button">鍵コードを使う</button>
+  </div>
+  <button id="noKey" type="button" hidden>鍵が無い／合わないと報告する</button>
+  <div id="answerBox" hidden>
+    <h3>依頼文</h3>
+    <textarea id="brief" rows="12" readonly></textarea>
+    <h3>回答（ここに回答全文と ## SELF-CHECK を書く）</h3>
+    <textarea id="answer" rows="16" placeholder="回答（ここに回答全文と ## SELF-CHECK を書く）"></textarea>
+    <button id="publish" type="button">暗号化して telegra.ph に公開</button>
+  </div>
+</section>
+
+<pre id="urls" hidden></pre>
+<script>window.MUSEIO_CONFIG = {"publicJwk":{"kty":"EC","crv":"P-256","x":"YO95yeDIHzilRbDcaDsrn2l7nT5sTdjgMXq3hfBYq1A","y":"zAw7YZUxbjiSh3r9QlHIL7G3rhGHDpvrBdMUr-bSg8Q"},"kid":"842842f01ce51e55","telegraphApi":"https://api.telegra.ph","gistOwner":"TAISEI1174"};</script>
+<script src="museio.js"></script>
+</body>
+</html>
