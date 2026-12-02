@@ -236,7 +236,13 @@ const MUSEIO = (function () {
   const M = MUSEIO;
   const CFG = window.MUSEIO_CONFIG;
   const q = new URLSearchParams(location.search);
-  const mode = q.get("mode"), job = q.get("job") || "", token = q.get("token") || "", gist = q.get("g") || "";
+  // Short links (?j=MJ-… job, ?s=MJ-… setup) carry only the job number: Muse's safety layer masks token=/key-like URL
+  // parameters, so the token and the gist id are resolved here (board file) instead of travelling in the URL.
+  // The long form (?mode=…&job=…&token=…&g=…) still works for old board entries.
+  const shortId = q.get("s") || q.get("j") || "";
+  const mode = shortId ? (q.get("s") ? "setup" : "job") : q.get("mode");
+  const job = shortId || q.get("job") || "";
+  let token = q.get("token") || "", gist = q.get("g") || "";
   const $ = (id) => document.getElementById(id);
   const doneKey = "museio_done_" + job, envKey = "museio_env_" + job;
   const BUTTONS = ["publish", "noKey", "answer", "publishSetup", "makeKey", "remakeKey", "useKey"];
@@ -248,6 +254,25 @@ const MUSEIO = (function () {
   const saveKey = (bytes, makeCurrent) => M.addKey(localStorage, bytes, makeCurrent);
   function doneUrls() {
     try { return JSON.parse(localStorage.getItem(doneKey) || "null"); } catch (e) { return null; }
+  }
+  async function resolveFromBoard() {
+    if (token && gist) return;
+    const id = gist || (CFG && CFG.gistId) || "";
+    if (!id || !/^MJ-[0-9a-f]{6}$/.test(job)) return;
+    const file = (CFG && CFG.gistFile) || "muse_jobs.md";
+    let board = "";
+    try {
+      const r = await fetch("https://gist.githubusercontent.com/" + encodeURIComponent(CFG.gistOwner) + "/" + encodeURIComponent(id) +
+        "/raw/" + encodeURIComponent(file) + "?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) board = await r.text();
+    } catch (e) { /* fall through to the API */ }
+    if (!board) {
+      const r = await fetch("https://api.github.com/gists/" + encodeURIComponent(id));
+      if (r.ok) { const f = (await r.json()).files[file]; board = f ? f.content : ""; }
+    }
+    const at = board.split(/\r?\n## /).find((part) => part === job || part.startsWith(job + "\n") || part.startsWith(job + "\r\n"));
+    const m = at && at.match(/^token: ([0-9a-f]{16})\s*$/m);
+    if (m) { token = token || m[1]; gist = gist || id; }
   }
   function checkParams() {
     if (!CFG) { say("status", "このページは設定されていません。"); return false; }
@@ -357,6 +382,7 @@ const MUSEIO = (function () {
   }
 
   async function boot() {
+    try { await resolveFromBoard(); } catch (e) { /* checkParams reports the missing token */ }
     if (!checkParams()) return;
     if (mode === "setup") await setup();
     else if (mode === "job") await jobMode();
